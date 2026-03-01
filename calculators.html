@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Calculators — Alenova Financial Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1a7a4a;
+  --green-light: #22a060;
+  --green-pale: #e8f5ee;
+  --dark: #0f1a14;
+  --dark-2: #162010;
+  --cream: #f8f5f0;
+  --white: #ffffff;
+  --text: #1a2e1f;
+  --text-muted: #6b7c70;
+  --border: #d4e4da;
+  --shadow: 0 4px 24px rgba(26,122,74,0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  background: var(--white);
+  border-bottom: 2px solid var(--green);
+  padding: 1rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.logo span { color: var(--text); font-size: 0.75rem; display: block; font-family: 'DM Sans', sans-serif; font-weight: 400; color: var(--text-muted); }
+.nav-back {
+  background: var(--green);
+  color: white;
+  padding: 0.55rem 1.4rem;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+.nav-back:hover { background: var(--green-light); }
+
+/* HERO STRIP */
+.hero-strip {
+  background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 50%, #0d2418 100%);
+  padding: 3rem 5%;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-strip::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 20% 50%, rgba(26,122,74,0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(26,122,74,0.1) 0%, transparent 50%);
+}
+.hero-strip h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: white;
+  position: relative;
+}
+.hero-strip h1 em { color: #4ade80; font-style: italic; }
+.hero-strip p {
+  color: rgba(255,255,255,0.6);
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  font-weight: 300;
+  position: relative;
+}
+
+/* CALC TABS */
+.calc-tabs {
+  background: var(--white);
+  padding: 0 5%;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.calc-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 1rem 1.5rem;
+  border: none;
+  background: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tab-btn:hover { color: var(--green); }
+.tab-btn.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+  font-weight: 600;
+}
+.tab-icon { font-size: 1rem; }
+
+/* CALCULATOR SECTION */
+.calc-section {
+  display: none;
+  padding: 3rem 5%;
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: fadeIn 0.4s ease;
+}
+.calc-section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.calc-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* INPUTS PANEL */
+.calc-inputs {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.calc-inputs h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+}
+.calc-inputs .sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  font-weight: 300;
+}
+
+.input-group {
+  margin-bottom: 1.5rem;
+}
+.input-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.input-label span:first-child {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.input-value {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-pale);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  margin-bottom: 0.3rem;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--green);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(26,122,74,0.4);
+  transition: transform 0.2s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+.range-minmax {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.calc-btn {
+  width: 100%;
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 1rem;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+  letter-spacing: 0.03em;
+  transition: all 0.3s;
+}
+.calc-btn:hover { background: var(--green-light); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,122,74,0.3); }
+
+/* RESULTS PANEL */
+.calc-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.result-main {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+  border-radius: 12px;
+  padding: 2rem;
+  color: white;
+  text-align: center;
+}
+.result-main .result-label {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.result-main .result-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.result-main .result-sub {
+  font-size: 0.82rem;
+  opacity: 0.75;
+  margin-top: 0.5rem;
+}
+
+.result-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.result-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem;
+  box-shadow: var(--shadow);
+}
+.result-card .rc-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+.result-card .rc-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.result-card .rc-value.green { color: var(--green); }
+.result-card .rc-value.orange { color: #e67e22; }
+
+/* DONUT CHART */
+.chart-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.chart-box h4 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+.donut-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.donut-wrap svg { transform: rotate(-90deg); }
+.donut-center {
+  position: absolute;
+  text-align: center;
+}
+.donut-center .dc-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.donut-center .dc-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+/* YEAR TABLE */
+.year-table-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.year-table-box h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 1rem; }
+.year-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.year-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  background: var(--green-pale);
+  color: var(--green);
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.year-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.year-table tr:last-child td { border-bottom: none; }
+.year-table tr:hover td { background: var(--green-pale); }
+
+/* DISCLAIMER */
+.disclaimer {
+  background: #fff8e6;
+  border: 1px solid #f0c040;
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 0.78rem;
+  color: #7a6000;
+  line-height: 1.6;
+  margin-top: 1rem;
+}
+
+/* CTA BOX */
+.cta-box {
+  background: var(--dark);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  color: white;
+}
+.cta-box h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.cta-box p { font-size: 0.82rem; opacity: 0.7; margin-bottom: 1rem; }
+.cta-box a {
+  display: inline-block;
+  background: #4ade80;
+  color: var(--dark);
+  padding: 0.7rem 1.5rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+}
+.cta-box a:hover { background: #86efac; transform: translateY(-2px); }
+
+/* PROGRESS BAR */
+.progress-bar-wrap { margin-top: 0.75rem; }
+.pb-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+.pb-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.pb-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+
+@media (max-width: 768px) {
+  .calc-container { grid-template-columns: 1fr; }
+  .result-cards { grid-template-columns: 1fr 1fr; }
+  .tab-btn { padding: 0.8rem 1rem; font-size: 0.78rem; }
+  .hero-strip { padding: 2rem 5%; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    Alenova Financial Services
+    <span>AMFI Registered | ARN 284662</span>
+  </div>
+  <a href="#" class="nav-back">← Back to Home</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero-strip">
+  <h1>Financial <em>Calculators</em></h1>
+  <p>Plan smarter. Invest better. Achieve your goals with Alenova.</p>
+</div>
+
+<!-- TABS -->
+<div class="calc-tabs">
+  <button class="tab-btn active" onclick="showCalc('sip')">
+    <span class="tab-icon">📈</span> SIP Calculator
+  </button>
+  <button class="tab-btn" onclick="showCalc('topup')">
+    <span class="tab-icon">⬆️</span> Top-Up SIP
+  </button>
+  <button class="tab-btn" onclick="showCalc('lumpsum')">
+    <span class="tab-icon">💰</span> Lumpsum
+  </button>
+  <button class="tab-btn" onclick="showCalc('homeloan')">
+    <span class="tab-icon">🏠</span> Home Loan
+  </button>
+  <button class="tab-btn" onclick="showCalc('retirement')">
+    <span class="tab-icon">🌅</span> Retirement
+  </button>
+  <button class="tab-btn" onclick="showCalc('child')">
+    <span class="tab-icon">👶</span> Child Goal
+  </button>
+</div>
+
+<!-- ===== SIP CALCULATOR ===== -->
+<div class="calc-section active" id="calc-sip">
+  <div class="calc-container">
+    <div class="calc-inputs">
+      <h2>SIP Calculator</h2>
+      <p class="sub">Calculate returns on your monthly Systematic Investment Plan</p>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Monthly Investment</span>
+          <span class="input-value" id="sip-amount-val">₹5,000</span>
+        </div>
+        <input type="range" id="sip-amount" min="500" max="100000" step="500" value="5000" oninput="updateSIP()">
+        <div class="range-minmax"><span>₹500</span><span>₹1,00,000</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Expected Annual Return</span>
+          <span class="input-value" id="sip-rate-val">12%</span>
+        </div>
+        <input type="range" id="sip-rate" min="1" max="30" step="0.5" value="12" oninput="updateSIP()">
+        <div class="range-minmax"><span>1%</span><span>30%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Time Period</span>
+          <span class="input-value" id="sip-years-val">10 Years</span>
+        </div>
+        <input type="range" id="sip-years" min="1" max="40" step="1" value="10" oninput="updateSIP()">
+        <div class="range-minmax"><span>1 Yr</span><span>40 Yrs</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="updateSIP()">Calculate Returns</button>
+    </div>
+
+    <div class="calc-results">
+      <div class="result-main">
+        <div class="result-label">Total Corpus (Maturity Value)</div>
+        <div class="result-value" id="sip-corpus">₹11,61,695</div>
+        <div class="result-sub">Wealth gained: <span id="sip-gain">₹5,61,695</span></div>
+      </div>
+      <div class="result-cards">
+        <div class="result-card">
+          <div class="rc-label">Total Invested</div>
+          <div class="rc-value" id="sip-invested">₹6,00,000</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Returns Earned</div>
+          <div class="rc-value green" id="sip-returns">₹5,61,695</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Return %</div>
+          <div class="rc-value green" id="sip-returnpct">93.6%</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">XIRR (Approx)</div>
+          <div class="rc-value green" id="sip-xirr">12%</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h4>Investment Breakdown</h4>
+        <div class="donut-wrap">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#e8f5ee" stroke-width="22"/>
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#1a7a4a" stroke-width="22"
+              stroke-dasharray="345.4" stroke-dashoffset="0" id="sip-donut-invest" stroke-linecap="butt"/>
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#4ade80" stroke-width="22"
+              stroke-dasharray="345.4" stroke-dashoffset="173" id="sip-donut-gain" stroke-linecap="butt"/>
+          </svg>
+          <div class="donut-center">
+            <div class="dc-val" id="sip-donut-pct">48%</div>
+            <div class="dc-label">Invested</div>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#1a7a4a"></div>Invested</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Returns</div>
+        </div>
+      </div>
+      <div class="year-table-box">
+        <h4>Year-wise Growth</h4>
+        <table class="year-table">
+          <thead><tr><th>Year</th><th>Invested</th><th>Value</th><th>Gain</th></tr></thead>
+          <tbody id="sip-table"></tbody>
+        </table>
+      </div>
+      <div class="cta-box">
+        <h4>Ready to Start Your SIP?</h4>
+        <p>Get personalized fund recommendations from Naveenn Kummar</p>
+        <a href="https://wa.me/919XXXXXXXXX?text=Hi, I want to start a SIP">💬 WhatsApp Us</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOP-UP SIP ===== -->
+<div class="calc-section" id="calc-topup">
+  <div class="calc-container">
+    <div class="calc-inputs">
+      <h2>Top-Up SIP Calculator</h2>
+      <p class="sub">See the power of increasing your SIP amount every year</p>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Initial Monthly SIP</span>
+          <span class="input-value" id="tu-amount-val">₹5,000</span>
+        </div>
+        <input type="range" id="tu-amount" min="500" max="100000" step="500" value="5000" oninput="updateTopup()">
+        <div class="range-minmax"><span>₹500</span><span>₹1,00,000</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Annual Top-Up %</span>
+          <span class="input-value" id="tu-topup-val">10%</span>
+        </div>
+        <input type="range" id="tu-topup" min="1" max="50" step="1" value="10" oninput="updateTopup()">
+        <div class="range-minmax"><span>1%</span><span>50%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Expected Annual Return</span>
+          <span class="input-value" id="tu-rate-val">12%</span>
+        </div>
+        <input type="range" id="tu-rate" min="1" max="30" step="0.5" value="12" oninput="updateTopup()">
+        <div class="range-minmax"><span>1%</span><span>30%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Time Period</span>
+          <span class="input-value" id="tu-years-val">10 Years</span>
+        </div>
+        <input type="range" id="tu-years" min="1" max="40" step="1" value="10" oninput="updateTopup()">
+        <div class="range-minmax"><span>1 Yr</span><span>40 Yrs</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="updateTopup()">Calculate Top-Up Returns</button>
+    </div>
+
+    <div class="calc-results">
+      <div class="result-main">
+        <div class="result-label">Total Corpus with Top-Up SIP</div>
+        <div class="result-value" id="tu-corpus">₹14,22,000</div>
+        <div class="result-sub">vs Regular SIP: <span id="tu-vs-sip">₹11,61,695</span></div>
+      </div>
+      <div class="result-cards">
+        <div class="result-card">
+          <div class="rc-label">Total Invested</div>
+          <div class="rc-value" id="tu-invested">₹7,96,875</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Returns Earned</div>
+          <div class="rc-value green" id="tu-returns">₹6,25,125</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Extra Gain vs Normal SIP</div>
+          <div class="rc-value green" id="tu-extra">₹2,60,305</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Final Monthly SIP</div>
+          <div class="rc-value" id="tu-final-sip">₹11,797</div>
+        </div>
+      </div>
+      <div class="year-table-box">
+        <h4>Year-wise Breakdown</h4>
+        <table class="year-table">
+          <thead><tr><th>Year</th><th>SIP Amt</th><th>Invested</th><th>Value</th></tr></thead>
+          <tbody id="tu-table"></tbody>
+        </table>
+      </div>
+      <div class="cta-box">
+        <h4>Start a Top-Up SIP Today</h4>
+        <p>Small annual increases create massive long-term wealth</p>
+        <a href="https://wa.me/919XXXXXXXXX?text=Hi, I want to start a Top-Up SIP">💬 WhatsApp Us</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LUMPSUM ===== -->
+<div class="calc-section" id="calc-lumpsum">
+  <div class="calc-container">
+    <div class="calc-inputs">
+      <h2>Lumpsum Calculator</h2>
+      <p class="sub">Calculate growth of a one-time investment in mutual funds</p>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Investment Amount</span>
+          <span class="input-value" id="ls-amount-val">₹1,00,000</span>
+        </div>
+        <input type="range" id="ls-amount" min="5000" max="10000000" step="5000" value="100000" oninput="updateLumpsum()">
+        <div class="range-minmax"><span>₹5,000</span><span>₹1 Cr</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Expected Annual Return</span>
+          <span class="input-value" id="ls-rate-val">12%</span>
+        </div>
+        <input type="range" id="ls-rate" min="1" max="30" step="0.5" value="12" oninput="updateLumpsum()">
+        <div class="range-minmax"><span>1%</span><span>30%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Time Period</span>
+          <span class="input-value" id="ls-years-val">10 Years</span>
+        </div>
+        <input type="range" id="ls-years" min="1" max="40" step="1" value="10" oninput="updateLumpsum()">
+        <div class="range-minmax"><span>1 Yr</span><span>40 Yrs</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="updateLumpsum()">Calculate Growth</button>
+    </div>
+
+    <div class="calc-results">
+      <div class="result-main">
+        <div class="result-label">Maturity Value</div>
+        <div class="result-value" id="ls-corpus">₹3,10,585</div>
+        <div class="result-sub">Your money grew <span id="ls-multiplier">3.1x</span></div>
+      </div>
+      <div class="result-cards">
+        <div class="result-card">
+          <div class="rc-label">Amount Invested</div>
+          <div class="rc-value" id="ls-invested">₹1,00,000</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Wealth Gained</div>
+          <div class="rc-value green" id="ls-gain">₹2,10,585</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Absolute Return</div>
+          <div class="rc-value green" id="ls-abs">210.6%</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">CAGR</div>
+          <div class="rc-value green" id="ls-cagr">12%</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h4>Growth Visualization</h4>
+        <div id="ls-bars" style="display:flex;align-items:flex-end;gap:4px;height:120px;padding:0 0.5rem;"></div>
+        <div style="text-align:center;font-size:0.72rem;color:var(--text-muted);margin-top:0.5rem">Year-wise value growth</div>
+      </div>
+      <div class="year-table-box">
+        <h4>Year-wise Growth</h4>
+        <table class="year-table">
+          <thead><tr><th>Year</th><th>Value</th><th>Gain</th><th>CAGR</th></tr></thead>
+          <tbody id="ls-table"></tbody>
+        </table>
+      </div>
+      <div class="cta-box">
+        <h4>Invest Your Lumpsum Smartly</h4>
+        <p>We'll help you pick the right fund for your lumpsum</p>
+        <a href="https://wa.me/919XXXXXXXXX?text=Hi, I want to invest a lumpsum">💬 WhatsApp Us</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME LOAN ===== -->
+<div class="calc-section" id="calc-homeloan">
+  <div class="calc-container">
+    <div class="calc-inputs">
+      <h2>Home Loan Calculator</h2>
+      <p class="sub">Calculate your monthly EMI and total interest payable</p>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Loan Amount</span>
+          <span class="input-value" id="hl-amount-val">₹50,00,000</span>
+        </div>
+        <input type="range" id="hl-amount" min="100000" max="100000000" step="100000" value="5000000" oninput="updateHomeLoan()">
+        <div class="range-minmax"><span>₹1 Lakh</span><span>₹10 Cr</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Annual Interest Rate</span>
+          <span class="input-value" id="hl-rate-val">8.5%</span>
+        </div>
+        <input type="range" id="hl-rate" min="5" max="20" step="0.1" value="8.5" oninput="updateHomeLoan()">
+        <div class="range-minmax"><span>5%</span><span>20%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Loan Tenure</span>
+          <span class="input-value" id="hl-years-val">20 Years</span>
+        </div>
+        <input type="range" id="hl-years" min="1" max="30" step="1" value="20" oninput="updateHomeLoan()">
+        <div class="range-minmax"><span>1 Yr</span><span>30 Yrs</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="updateHomeLoan()">Calculate EMI</button>
+    </div>
+
+    <div class="calc-results">
+      <div class="result-main">
+        <div class="result-label">Monthly EMI</div>
+        <div class="result-value" id="hl-emi">₹43,391</div>
+        <div class="result-sub">Total Payable: <span id="hl-total">₹1,04,13,840</span></div>
+      </div>
+      <div class="result-cards">
+        <div class="result-card">
+          <div class="rc-label">Principal</div>
+          <div class="rc-value" id="hl-principal">₹50,00,000</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Total Interest</div>
+          <div class="rc-value orange" id="hl-interest">₹54,13,840</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Interest : Principal</div>
+          <div class="rc-value orange" id="hl-ratio">1.08 : 1</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Total Payments</div>
+          <div class="rc-value" id="hl-payments">240</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h4>Principal vs Interest Breakup</h4>
+        <div class="donut-wrap">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#1a7a4a" stroke-width="22"/>
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#e74c3c" stroke-width="22"
+              stroke-dasharray="345.4" stroke-dashoffset="0" id="hl-donut" stroke-linecap="butt"/>
+          </svg>
+          <div class="donut-center">
+            <div class="dc-val" id="hl-donut-pct">52%</div>
+            <div class="dc-label">Interest</div>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#1a7a4a"></div>Principal</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div>Interest</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap" style="background:white;border:1px solid var(--border);border-radius:10px;padding:1.2rem;">
+        <h4 style="font-size:0.88rem;margin-bottom:0.75rem;">Amortization Snapshot</h4>
+        <div id="hl-amort"></div>
+      </div>
+      <div class="cta-box">
+        <h4>Save on Interest with SIP</h4>
+        <p>Invest the difference — build wealth while repaying your loan</p>
+        <a href="https://wa.me/919XXXXXXXXX?text=Hi, I want to plan SIP alongside my home loan">💬 Talk to Advisor</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RETIREMENT ===== -->
+<div class="calc-section" id="calc-retirement">
+  <div class="calc-container">
+    <div class="calc-inputs">
+      <h2>Retirement Calculator</h2>
+      <p class="sub">How much do you need to retire comfortably?</p>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Current Age</span>
+          <span class="input-value" id="rt-age-val">30 Years</span>
+        </div>
+        <input type="range" id="rt-age" min="20" max="60" step="1" value="30" oninput="updateRetirement()">
+        <div class="range-minmax"><span>20</span><span>60</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Retirement Age</span>
+          <span class="input-value" id="rt-retage-val">60 Years</span>
+        </div>
+        <input type="range" id="rt-retage" min="45" max="75" step="1" value="60" oninput="updateRetirement()">
+        <div class="range-minmax"><span>45</span><span>75</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Monthly Expenses Today</span>
+          <span class="input-value" id="rt-exp-val">₹50,000</span>
+        </div>
+        <input type="range" id="rt-exp" min="5000" max="500000" step="5000" value="50000" oninput="updateRetirement()">
+        <div class="range-minmax"><span>₹5K</span><span>₹5 Lakh</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Inflation Rate</span>
+          <span class="input-value" id="rt-inf-val">6%</span>
+        </div>
+        <input type="range" id="rt-inf" min="2" max="15" step="0.5" value="6" oninput="updateRetirement()">
+        <div class="range-minmax"><span>2%</span><span>15%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Expected Return (pre-retirement)</span>
+          <span class="input-value" id="rt-preret-val">12%</span>
+        </div>
+        <input type="range" id="rt-preret" min="4" max="20" step="0.5" value="12" oninput="updateRetirement()">
+        <div class="range-minmax"><span>4%</span><span>20%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Post-Retirement Return</span>
+          <span class="input-value" id="rt-postret-val">7%</span>
+        </div>
+        <input type="range" id="rt-postret" min="3" max="12" step="0.5" value="7" oninput="updateRetirement()">
+        <div class="range-minmax"><span>3%</span><span>12%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Life Expectancy</span>
+          <span class="input-value" id="rt-life-val">85 Years</span>
+        </div>
+        <input type="range" id="rt-life" min="65" max="100" step="1" value="85" oninput="updateRetirement()">
+        <div class="range-minmax"><span>65</span><span>100</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="updateRetirement()">Plan My Retirement</button>
+    </div>
+
+    <div class="calc-results">
+      <div class="result-main">
+        <div class="result-label">Retirement Corpus Required</div>
+        <div class="result-value" id="rt-corpus">₹8.2 Cr</div>
+        <div class="result-sub">Monthly SIP needed: <span id="rt-sip">₹22,500</span></div>
+      </div>
+      <div class="result-cards">
+        <div class="result-card">
+          <div class="rc-label">Years to Retirement</div>
+          <div class="rc-value" id="rt-years-left">30 Yrs</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Monthly Expenses at Retirement</div>
+          <div class="rc-value orange" id="rt-future-exp">₹2,87,175</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Retirement Duration</div>
+          <div class="rc-value" id="rt-duration">25 Yrs</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Annual SIP Required</div>
+          <div class="rc-value green" id="rt-annual-sip">₹2,70,000</div>
+        </div>
+      </div>
+      <div class="disclaimer">
+        <strong>⚠️ Note:</strong> This is an estimate based on inflation and returns assumptions. Actual corpus requirement may vary. We recommend reviewing your retirement plan annually with your advisor.
+      </div>
+      <div class="cta-box">
+        <h4>Start Your Retirement Plan Today</h4>
+        <p>Every year of delay increases your SIP amount significantly</p>
+        <a href="https://wa.me/919XXXXXXXXX?text=Hi, I want to plan for retirement">💬 Plan with Naveenn Kummar</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHILD GOAL ===== -->
+<div class="calc-section" id="calc-child">
+  <div class="calc-container">
+    <div class="calc-inputs">
+      <h2>Child Goal Calculator</h2>
+      <p class="sub">Plan for your child's education, marriage, or any future goal</p>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Child's Current Age</span>
+          <span class="input-value" id="cg-age-val">3 Years</span>
+        </div>
+        <input type="range" id="cg-age" min="0" max="17" step="1" value="3" oninput="updateChild()">
+        <div class="range-minmax"><span>0</span><span>17</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Goal Age (when needed)</span>
+          <span class="input-value" id="cg-goalage-val">18 Years</span>
+        </div>
+        <input type="range" id="cg-goalage" min="5" max="30" step="1" value="18" oninput="updateChild()">
+        <div class="range-minmax"><span>5</span><span>30</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Goal Amount Today (₹)</span>
+          <span class="input-value" id="cg-amount-val">₹25,00,000</span>
+        </div>
+        <input type="range" id="cg-amount" min="100000" max="100000000" step="100000" value="2500000" oninput="updateChild()">
+        <div class="range-minmax"><span>₹1 Lakh</span><span>₹10 Cr</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Education Inflation Rate</span>
+          <span class="input-value" id="cg-inf-val">10%</span>
+        </div>
+        <input type="range" id="cg-inf" min="4" max="20" step="0.5" value="10" oninput="updateChild()">
+        <div class="range-minmax"><span>4%</span><span>20%</span></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          <span>Expected Investment Return</span>
+          <span class="input-value" id="cg-rate-val">14%</span>
+        </div>
+        <input type="range" id="cg-rate" min="4" max="25" step="0.5" value="14" oninput="updateChild()">
+        <div class="range-minmax"><span>4%</span><span>25%</span></div>
+      </div>
+
+      <button class="calc-btn" onclick="updateChild()">Calculate Goal Plan</button>
+    </div>
+
+    <div class="calc-results">
+      <div class="result-main">
+        <div class="result-label">Future Goal Amount Required</div>
+        <div class="result-value" id="cg-future-amount">₹1,00,62,172</div>
+        <div class="result-sub">Monthly SIP needed: <span id="cg-sip">₹18,450</span></div>
+      </div>
+      <div class="result-cards">
+        <div class="result-card">
+          <div class="rc-label">Years to Goal</div>
+          <div class="rc-value" id="cg-years">15 Yrs</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Goal Amount Today</div>
+          <div class="rc-value" id="cg-today-amt">₹25,00,000</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Lumpsum Option</div>
+          <div class="rc-value green" id="cg-lumpsum">₹13,40,000</div>
+        </div>
+        <div class="result-card">
+          <div class="rc-label">Total SIP Investment</div>
+          <div class="rc-value" id="cg-total-invest">₹33,21,000</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h4>SIP vs Lumpsum Approach</h4>
+        <div style="padding:0.5rem 0;">
+          <div class="pb-label"><span>Monthly SIP</span><span id="cg-sip-label">₹18,450/mo</span></div>
+          <div class="pb-track"><div class="pb-fill" id="cg-pb-sip" style="background:var(--green);width:60%"></div></div>
+          <div style="height:0.75rem"></div>
+          <div class="pb-label"><span>One-time Lumpsum</span><span id="cg-ls-label">₹13,40,000</span></div>
+          <div class="pb-track"><div class="pb-fill" id="cg-pb-ls" style="background:#f0a500;width:40%"></div></div>
+        </div>
+      </div>
+      <div class="year-table-box">
+        <h4>Milestone Tracker</h4>
+        <table class="year-table">
+          <thead><tr><th>Year</th><th>Child Age</th><th>SIP Value</th><th>Goal %</th></tr></thead>
+          <tbody id="cg-table"></tbody>
+        </table>
+      </div>
+      <div class="cta-box">
+        <h4>Secure Your Child's Future</h4>
+        <p>Start early — time is your biggest asset</p>
+        <a href="https://wa.me/919XXXXXXXXX?text=Hi, I want to plan for my child's future">💬 Talk to an Expert</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== UTILITIES ====================
+const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+const fmtCr = (n) => {
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + ' Cr';
+  if (n >= 100000) return '₹' + (n/100000).toFixed(2) + ' L';
+  return fmt(n);
+};
+
+function showCalc(id) {
+  document.querySelectorAll('.calc-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('calc-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// Donut helper
+function setDonut(id, pct, color1, color2) {
+  const circum = 345.4;
+  const el = document.getElementById(id);
+  if (!el) return;
+  const offset = circum * (1 - pct/100);
+  el.setAttribute('stroke-dashoffset', offset);
+}
+
+// ==================== SIP CALCULATOR ====================
+function updateSIP() {
+  const monthly = +document.getElementById('sip-amount').value;
+  const rate = +document.getElementById('sip-rate').value;
+  const years = +document.getElementById('sip-years').value;
+
+  document.getElementById('sip-amount-val').textContent = fmt(monthly);
+  document.getElementById('sip-rate-val').textContent = rate + '%';
+  document.getElementById('sip-years-val').textContent = years + ' Years';
+
+  const months = years * 12;
+  const r = rate / 100 / 12;
+  const corpus = monthly * ((Math.pow(1+r, months)-1)/r) * (1+r);
+  const invested = monthly * months;
+  const gains = corpus - invested;
+
+  document.getElementById('sip-corpus').textContent = fmtCr(corpus);
+  document.getElementById('sip-gain').textContent = fmtCr(gains);
+  document.getElementById('sip-invested').textContent = fmtCr(invested);
+  document.getElementById('sip-returns').textContent = fmtCr(gains);
+  document.getElementById('sip-returnpct').textContent = ((gains/invested)*100).toFixed(1) + '%';
+  document.getElementById('sip-xirr').textContent = rate + '%';
+
+  // Donut
+  const investPct = Math.round((invested/corpus)*100);
+  document.getElementById('sip-donut-pct').textContent = investPct + '%';
+  const circum = 345.4;
+  document.getElementById('sip-donut-invest').setAttribute('stroke-dasharray', circum);
+  document.getElementById('sip-donut-invest').setAttribute('stroke-dashoffset', 0);
+  document.getElementById('sip-donut-gain').setAttribute('stroke-dasharray', (gains/corpus)*circum + ' ' + circum);
+  document.getElementById('sip-donut-gain').setAttribute('stroke-dashoffset', -(invested/corpus)*circum);
+
+  // Table
+  let tableHTML = '';
+  const showYears = Math.min(years, 10);
+  for (let y = 1; y <= showYears; y++) {
+    const m = y * 12;
+    const val = monthly * ((Math.pow(1+r,m)-1)/r) * (1+r);
+    const inv = monthly * m;
+    tableHTML += `<tr><td>${y}</td><td>${fmtCr(inv)}</td><td>${fmtCr(val)}</td><td style="color:var(--green)">${fmtCr(val-inv)}</td></tr>`;
+  }
+  document.getElementById('sip-table').innerHTML = tableHTML;
+}
+
+// ==================== TOP-UP SIP ====================
+function updateTopup() {
+  const initSIP = +document.getElementById('tu-amount').value;
+  const topupPct = +document.getElementById('tu-topup').value;
+  const rate = +document.getElementById('tu-rate').value;
+  const years = +document.getElementById('tu-years').value;
+
+  document.getElementById('tu-amount-val').textContent = fmt(initSIP);
+  document.getElementById('tu-topup-val').textContent = topupPct + '%';
+  document.getElementById('tu-rate-val').textContent = rate + '%';
+  document.getElementById('tu-years-val').textContent = years + ' Years';
+
+  const r = rate / 100 / 12;
+  let corpus = 0, invested = 0;
+  let currentSIP = initSIP;
+  let tableHTML = '';
+
+  for (let y = 1; y <= years; y++) {
+    const yearInvest = currentSIP * 12;
+    invested += yearInvest;
+    for (let m = 1; m <= 12; m++) {
+      corpus = (corpus + currentSIP) * (1 + r);
+    }
+    if (y <= 10) {
+      tableHTML += `<tr><td>${y}</td><td>${fmt(currentSIP)}</td><td>${fmtCr(invested)}</td><td>${fmtCr(corpus)}</td></tr>`;
+    }
+    currentSIP = currentSIP * (1 + topupPct/100);
+  }
+
+  // Normal SIP for comparison
+  const months = years * 12;
+  const normalCorpus = initSIP * ((Math.pow(1+r, months)-1)/r) * (1+r);
+
+  const finalSIP = initSIP * Math.pow(1 + topupPct/100, years-1);
+
+  document.getElementById('tu-corpus').textContent = fmtCr(corpus);
+  document.getElementById('tu-vs-sip').textContent = fmtCr(normalCorpus);
+  document.getElementById('tu-invested').textContent = fmtCr(invested);
+  document.getElementById('tu-returns').textContent = fmtCr(corpus - invested);
+  document.getElementById('tu-extra').textContent = fmtCr(corpus - normalCorpus);
+  document.getElementById('tu-final-sip').textContent = fmt(finalSIP);
+  document.getElementById('tu-table').innerHTML = tableHTML;
+}
+
+// ==================== LUMPSUM ====================
+function updateLumpsum() {
+  const amount = +document.getElementById('ls-amount').value;
+  const rate = +document.getElementById('ls-rate').value;
+  const years = +document.getElementById('ls-years').value;
+
+  document.getElementById('ls-amount-val').textContent = fmtCr(amount);
+  document.getElementById('ls-rate-val').textContent = rate + '%';
+  document.getElementById('ls-years-val').textContent = years + ' Years';
+
+  const corpus = amount * Math.pow(1 + rate/100, years);
+  const gain = corpus - amount;
+
+  document.getElementById('ls-corpus').textContent = fmtCr(corpus);
+  document.getElementById('ls-multiplier').textContent = (corpus/amount).toFixed(1) + 'x';
+  document.getElementById('ls-invested').textContent = fmtCr(amount);
+  document.getElementById('ls-gain').textContent = fmtCr(gain);
+  document.getElementById('ls-abs').textContent = ((gain/amount)*100).toFixed(1) + '%';
+  document.getElementById('ls-cagr').textContent = rate + '%';
+
+  // Bar chart
+  const barsDiv = document.getElementById('ls-bars');
+  barsDiv.innerHTML = '';
+  const showYears = Math.min(years, 15);
+  const maxVal = amount * Math.pow(1 + rate/100, showYears);
+  for (let y = 1; y <= showYears; y++) {
+    const val = amount * Math.pow(1 + rate/100, y);
+    const heightPct = (val / maxVal) * 100;
+    const bar = document.createElement('div');
+    bar.style.cssText = `flex:1;height:${heightPct}%;background:linear-gradient(to top,var(--green),#4ade80);border-radius:2px 2px 0 0;position:relative;`;
+    const label = document.createElement('div');
+    label.style.cssText = 'position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text-muted);white-space:nowrap;';
+    label.textContent = 'Y' + y;
+    bar.appendChild(label);
+    barsDiv.appendChild(bar);
+  }
+
+  // Table
+  let tableHTML = '';
+  for (let y = 1; y <= Math.min(years, 10); y++) {
+    const val = amount * Math.pow(1 + rate/100, y);
+    tableHTML += `<tr><td>${y}</td><td>${fmtCr(val)}</td><td style="color:var(--green)">${fmtCr(val-amount)}</td><td>${rate}%</td></tr>`;
+  }
+  document.getElementById('ls-table').innerHTML = tableHTML;
+}
+
+// ==================== HOME LOAN ====================
+function updateHomeLoan() {
+  const principal = +document.getElementById('hl-amount').value;
+  const annualRate = +document.getElementById('hl-rate').value;
+  const years = +document.getElementById('hl-years').value;
+
+  document.getElementById('hl-amount-val').textContent = fmtCr(principal);
+  document.getElementById('hl-rate-val').textContent = annualRate + '%';
+  document.getElementById('hl-years-val').textContent = years + ' Years';
+
+  const r = annualRate / 100 / 12;
+  const n = years * 12;
+  const emi = principal * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+  const total = emi * n;
+  const interest = total - principal;
+
+  document.getElementById('hl-emi').textContent = fmt(emi);
+  document.getElementById('hl-total').textContent = fmtCr(total);
+  document.getElementById('hl-principal').textContent = fmtCr(principal);
+  document.getElementById('hl-interest').textContent = fmtCr(interest);
+  document.getElementById('hl-ratio').textContent = (interest/principal).toFixed(2) + ' : 1';
+  document.getElementById('hl-payments').textContent = n;
+
+  // Donut - interest %
+  const interestPct = Math.round((interest/total)*100);
+  document.getElementById('hl-donut-pct').textContent = interestPct + '%';
+  const circum = 345.4;
+  const interestArc = (interest/total) * circum;
+  document.getElementById('hl-donut').setAttribute('stroke-dasharray', interestArc + ' ' + (circum - interestArc));
+  document.getElementById('hl-donut').setAttribute('stroke-dashoffset', 0);
+
+  // Amortization snippet
+  let amortHTML = '';
+  const checkpoints = [Math.floor(years*0.25), Math.floor(years*0.5), Math.floor(years*0.75), years];
+  let balance = principal;
+  let paidPrincipal = 0;
+  for (let month = 1; month <= n; month++) {
+    const intPayment = balance * r;
+    const prinPayment = emi - intPayment;
+    balance -= prinPayment;
+    paidPrincipal += prinPayment;
+    const yr = Math.floor(month/12);
+    if (checkpoints.includes(yr) && month % 12 === 0) {
+      const pct = Math.round((paidPrincipal/principal)*100);
+      amortHTML += `<div class="pb-label"><span>Year ${yr} — ${pct}% paid off</span><span>${fmtCr(Math.max(0,balance))} left</span></div>
+        <div class="pb-track"><div class="pb-fill" style="background:var(--green);width:${pct}%"></div></div>
+        <div style="height:0.6rem"></div>`;
+    }
+  }
+  document.getElementById('hl-amort').innerHTML = amortHTML;
+}
+
+// ==================== RETIREMENT ====================
+function updateRetirement() {
+  const currentAge = +document.getElementById('rt-age').value;
+  const retAge = +document.getElementById('rt-retage').value;
+  const monthlyExp = +document.getElementById('rt-exp').value;
+  const inflation = +document.getElementById('rt-inf').value;
+  const preRetReturn = +document.getElementById('rt-preret').value;
+  const postRetReturn = +document.getElementById('rt-postret').value;
+  const lifeExp = +document.getElementById('rt-life').value;
+
+  document.getElementById('rt-age-val').textContent = currentAge + ' Years';
+  document.getElementById('rt-retage-val').textContent = retAge + ' Years';
+  document.getElementById('rt-exp-val').textContent = fmt(monthlyExp);
+  document.getElementById('rt-inf-val').textContent = inflation + '%';
+  document.getElementById('rt-preret-val').textContent = preRetReturn + '%';
+  document.getElementById('rt-postret-val').textContent = postRetReturn + '%';
+  document.getElementById('rt-life-val').textContent = lifeExp + ' Years';
+
+  const yearsToRet = Math.max(1, retAge - currentAge);
+  const retDuration = Math.max(1, lifeExp - retAge);
+
+  // Future monthly expense at retirement
+  const futureMonthlyExp = monthlyExp * Math.pow(1 + inflation/100, yearsToRet);
+  const futureAnnualExp = futureMonthlyExp * 12;
+
+  // Corpus needed using PV of annuity
+  const r = postRetReturn / 100;
+  const corpus = futureAnnualExp * (1 - Math.pow(1+r, -retDuration)) / r;
+
+  // SIP needed to build corpus
+  const mr = preRetReturn / 100 / 12;
+  const months = yearsToRet * 12;
+  const sipNeeded = corpus * mr / (((Math.pow(1+mr, months)-1) * (1+mr)));
+
+  document.getElementById('rt-corpus').textContent = fmtCr(corpus);
+  document.getElementById('rt-sip').textContent = fmt(sipNeeded) + '/mo';
+  document.getElementById('rt-years-left').textContent = yearsToRet + ' Yrs';
+  document.getElementById('rt-future-exp').textContent = fmt(futureMonthlyExp) + '/mo';
+  document.getElementById('rt-duration').textContent = retDuration + ' Yrs';
+  document.getElementById('rt-annual-sip').textContent = fmtCr(sipNeeded * 12);
+}
+
+// ==================== CHILD GOAL ====================
+function updateChild() {
+  const childAge = +document.getElementById('cg-age').value;
+  const goalAge = +document.getElementById('cg-goalage').value;
+  const goalToday = +document.getElementById('cg-amount').value;
+  const eduInflation = +document.getElementById('cg-inf').value;
+  const returnRate = +document.getElementById('cg-rate').value;
+
+  document.getElementById('cg-age-val').textContent = childAge + ' Years';
+  document.getElementById('cg-goalage-val').textContent = goalAge + ' Years';
+  document.getElementById('cg-amount-val').textContent = fmtCr(goalToday);
+  document.getElementById('cg-inf-val').textContent = eduInflation + '%';
+  document.getElementById('cg-rate-val').textContent = returnRate + '%';
+
+  const yearsToGoal = Math.max(1, goalAge - childAge);
+  const futureGoal = goalToday * Math.pow(1 + eduInflation/100, yearsToGoal);
+
+  // SIP needed
+  const mr = returnRate / 100 / 12;
+  const months = yearsToGoal * 12;
+  const sipNeeded = futureGoal * mr / (((Math.pow(1+mr, months)-1) * (1+mr)));
+
+  // Lumpsum needed
+  const lumpsumNeeded = futureGoal / Math.pow(1 + returnRate/100, yearsToGoal);
+  const totalSIPInvest = sipNeeded * months;
+
+  document.getElementById('cg-future-amount').textContent = fmtCr(futureGoal);
+  document.getElementById('cg-sip').textContent = fmt(sipNeeded) + '/mo';
+  document.getElementById('cg-years').textContent = yearsToGoal + ' Yrs';
+  document.getElementById('cg-today-amt').textContent = fmtCr(goalToday);
+  document.getElementById('cg-lumpsum').textContent = fmtCr(lumpsumNeeded);
+  document.getElementById('cg-total-invest').textContent = fmtCr(totalSIPInvest);
+  document.getElementById('cg-sip-label').textContent = fmt(sipNeeded) + '/mo';
+  document.getElementById('cg-ls-label').textContent = fmtCr(lumpsumNeeded);
+
+  // Progress bars relative
+  const sipPct = Math.min(100, (sipNeeded*months/futureGoal)*100);
+  const lsPct = Math.min(100, (lumpsumNeeded/futureGoal)*100);
+  document.getElementById('cg-pb-sip').style.width = sipPct + '%';
+  document.getElementById('cg-pb-ls').style.width = lsPct + '%';
+
+  // Milestone table
+  let tableHTML = '';
+  const checkYears = Math.min(yearsToGoal, 8);
+  for (let y = 1; y <= checkYears; y++) {
+    const m = y * 12;
+    const val = sipNeeded * ((Math.pow(1+mr,m)-1)/mr) * (1+mr);
+    const goalPct = Math.round((val/futureGoal)*100);
+    const bar = `<div style="display:inline-block;width:${Math.min(goalPct,100)}px;height:6px;background:var(--green);border-radius:3px;"></div>`;
+    tableHTML += `<tr><td>${y}</td><td>${childAge + y}</td><td>${fmtCr(val)}</td><td>${bar} ${goalPct}%</td></tr>`;
+  }
+  document.getElementById('cg-table').innerHTML = tableHTML;
+}
+
+// ==================== INIT ====================
+updateSIP();
+updateTopup();
+updateLumpsum();
+updateHomeLoan();
+updateRetirement();
+updateChild();
+</script>
+</body>
+</html>
